@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Панель Менеджера — Автомойка</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+
+    <style>
+    :root {
+        --bg-asphalt: #08090c;
+        --panel-dark: #11141c;
+        --nitro-cyan: #00f0ff;     /* Баллон закиси азота NOS */
+        --supra-orange: #ff5e00;   /* Оранжевая Toyota Supra */
+        --eclipse-green: #39ff14;  /* Зеленый неон Mitsubishi Eclipse */
+        --danger-red: #ff1e42;
+        --text-light: #f4f6fa;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Chakra Petch', sans-serif;
+        background-color: var(--bg-asphalt);
+        /* Темный асфальт + диагональные гоночные полосы + неоновое свечение */
+        background-image:
+            repeating-linear-gradient(
+                -45deg,
+                rgba(255, 94, 0, 0.04) 0px,
+                rgba(255, 94, 0, 0.04) 15px,
+                transparent 15px,
+                transparent 30px
+            ),
+            radial-gradient(circle at 50% 0%, rgba(0, 240, 255, 0.15), transparent 60%),
+            radial-gradient(circle at 100% 100%, rgba(255, 94, 0, 0.15), transparent 50%);
+        color: var(--text-light);
+        margin: 0;
+        padding: 20px;
+        min-height: 100vh;
+    }
+
+    /* Шапка-баннер в стиле логотипа Fast & Furious */
+    h1 {
+        font-family: 'Russo One', sans-serif;
+        font-style: italic;
+        text-transform: uppercase;
+        font-size: 2.5rem;
+        letter-spacing: 3px;
+        color: #ffffff;
+        background: linear-gradient(90deg, rgba(255, 94, 0, 0.25) 0%, rgba(0, 240, 255, 0.1) 100%);
+        border-left: 8px solid var(--supra-orange);
+        border-right: 4px solid var(--nitro-cyan);
+        padding: 15px 25px;
+        margin-bottom: 10px;
+        text-shadow: 3px 3px 0px var(--supra-orange), -1px -1px 15px var(--nitro-cyan);
+        transform: skewX(-6deg); /* Агрессивный наклон как у гоночного лого */
+    }
+
+    /* Подзаголовки как на приборной панели (Тахометр) */
+    h2, h3 {
+        font-family: 'Russo One', sans-serif;
+        font-style: italic;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: var(--nitro-cyan);
+        display: inline-block;
+        background: #161b26;
+        padding: 8px 20px;
+        border-bottom: 3px solid var(--supra-orange);
+        border-left: 5px solid var(--eclipse-green);
+        transform: skewX(-8deg);
+        margin-top: 25px;
+        box-shadow: 0 4px 15px rgba(0, 240, 255, 0.15);
+    }
+
+    /* Ссылки */
+    a {
+        color: var(--eclipse-green);
+        text-decoration: none;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        padding: 6px 12px;
+        border: 1px solid rgba(57, 255, 20, 0.4);
+        background: rgba(57, 255, 20, 0.08);
+        display: inline-block;
+        transform: skewX(-6deg);
+        transition: 0.2s;
+    }
+
+    a:hover {
+        background: var(--eclipse-green);
+        color: #000;
+        box-shadow: 0 0 15px var(--eclipse-green);
+    }
+
+    /* Карточки услуг и блоки формы со скошенными углами и неоновой обводкой */
+    .card, .service-card, .section, .box, form {
+        background: linear-gradient(145deg, #131722, #0d1017);
+        border: 1px solid rgba(0, 240, 255, 0.3);
+        border-top: 3px solid var(--supra-orange);
+        padding: 20px;
+        margin-bottom: 20px;
+        position: relative;
+        /* Фирменный скошенный угол в стиле автоспорта */
+        clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+        transition: 0.25s;
+    }
+
+    .service-card:hover {
+        border-color: var(--nitro-cyan);
+        background: linear-gradient(145deg, #181f2e, #101520);
+        transform: translateY(-4px);
+    }
+
+    /* Поля ввода в стиле бортового компьютера */
+    input, select, textarea {
+        width: 100%;
+        padding: 12px 15px;
+        margin: 6px 0 15px 0;
+        background: #0a0d14;
+        border: 1px solid #2b354a;
+        border-left: 4px solid var(--nitro-cyan);
+        color: #ffffff;
+        font-family: 'Chakra Petch', sans-serif;
+        font-size: 15px;
+        font-weight: 600;
+        outline: none;
+        transition: 0.2s;
+    }
+
+    input:focus, select:focus {
+        border-color: var(--supra-orange);
+        border-left-color: var(--eclipse-green);
+        box-shadow: 0 0 15px rgba(57, 255, 20, 0.25);
+    }
+
+    /* Кнопки запуска закиси азота (NOS) */
+    button {
+        font-family: 'Russo One', sans-serif;
+        font-style: italic;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        background: linear-gradient(90deg, var(--supra-orange) 0%, #ff2a00 100%);
+        color: #ffffff;
+        border: none;
+        padding: 13px 26px;
+        cursor: pointer;
+        font-size: 14px;
+        transform: skewX(-10deg);
+        box-shadow: 0 0 18px rgba(255, 94, 0, 0.5);
+        transition: 0.2s;
+    }
+
+    button:hover {
+        background: linear-gradient(90deg, var(--nitro-cyan) 0%, #0077ff 100%);
+        color: #000000;
+        box-shadow: 0 0 25px var(--nitro-cyan);
+        transform: skewX(-10deg) scale(1.04);
+    }
+
+    /* Кнопка удаления */
+    button.del-btn {
+        background: rgba(255, 30, 66, 0.15);
+        border: 1px solid var(--danger-red);
+        color: var(--danger-red);
+        padding: 6px 14px;
+        font-size: 12px;
+        box-shadow: none;
+    }
+
+    button.del-btn:hover {
+        background: var(--danger-red);
+        color: #fff;
+        box-shadow: 0 0 15px var(--danger-red);
+    }
+
+    /* Таблицы (рейтинг гонщиков / заказы) */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--panel-dark);
+        border: 1px solid rgba(0, 240, 255, 0.3);
+        margin-top: 15px;
+    }
+
+    th {
+        background: linear-gradient(90deg, #1b2234, #121724);
+        color: var(--supra-orange);
+        font-family: 'Russo One', sans-serif;
+        font-style: italic;
+        text-transform: uppercase;
+        font-size: 13px;
+        letter-spacing: 1px;
+        padding: 14px 12px;
+        text-align: left;
+        border-bottom: 2px solid var(--nitro-cyan);
+    }
+
+    td {
+        padding: 12px;
+        border-bottom: 1px solid #1e2638;
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    tr:hover td {
+        background: rgba(0, 240, 255, 0.06);
+    }
+
+    /* Выпадающий список статуса */
+    select.status {
+        width: auto;
+        margin: 0;
+        padding: 6px 10px;
+        background: #080a0f;
+        color: var(--eclipse-green);
+        border: 1px solid var(--eclipse-green);
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+</style>
+
+
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>⚙ Панель Управления Менеджера Автомойки</h1>
+        <a href="/" class="nav-link">← Вернуться на сайт для клиентов</a>
+    </header>
+
+    <div class="two-cols">
+        <div class="panel">
+            <h2>📦 Заказать поставку автохимии</h2>
+            <div class="form-grid">
+                <div class="full-width"><label>Наименование автохимии:</label><input type="text" id="p-himia" placeholder="Например: Автошампунь Grass Active Foam"></div>
+                <div><label>Поставщик:</label><input type="text" id="p-sup" value="ООО «АвтоХимТрейд»"></div>
+                <div><label>Ед. измерения:</label><input type="text" id="p-unit" value="л"></div>
+                <div><label>Количество:</label><input type="number" id="p-qty" value="20"></div>
+                <div><label>Закупочная цена за ед. (₽):</label><input type="number" id="p-price" value="350"></div>
+            </div>
+            <button class="blue" onclick="orderSupply()">🚚 Оформить поставку на склад</button>
+        </div>
+
+        <div class="panel">
+            <h2>➕ Добавить новую услугу</h2>
+            <div class="form-grid">
+                <div class="full-width"><label>Название услуги:</label><input type="text" id="s-name" placeholder="Например: Мойка двигателя"></div>
+                <div><label>Категория услуги:</label>
+                    <select id="s-cat">
+    <option value="Мойка кузова">Мойка кузова</option>
+    <option value="Уборка салона">Уборка салона</option>
+    <option value="Химчистка">Химчистка</option>
+    <option value="Полировка и защита">Полировка и защита</option>
+    <option value="Комплексная мойка">Комплексная мойка</option>
+    <option value="Уход за кожей">Уход за кожей</option>
+    <option value="Чистка">Чистка</option>
+</select>
+
+                <div><label>Используемая химия со склада:</label><select id="s-himia-select"><option>Загрузка...</option></select></div>
+                <div><label>Базовая цена (₽):</label><input type="number" id="s-price" value="1500"></div>
+                <div><label>Длительность (мин):</label><input type="number" id="s-dur" value="45"></div>
+            </div>
+            <button onclick="createService()">💾 Добавить услугу в прайс-лист</button>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>📥 Поступающие заказы клиентов</h2>
+        <div id="orders-table">Загрузка заказов...</div>
+    </div>
+
+    <div class="panel">
+        <h2>📋 Прайс-лист услуг</h2>
+        <div id="services-table">Загрузка услуг...</div>
+    </div>
+
+    <div class="panel">
+        <h2>🧪 Текущий остаток автохимии на складе</h2>
+        <div id="himia-table">Загрузка склада...</div>
+    </div>
+</div>
+
+<script>
+        async function loadOrders() {
+        const res = await fetch('/api/manager/orders');
+        const orders = await res.json();
+        const el = document.getElementById('orders-table');
+        if (orders.error) { el.innerHTML = `<p style="color:red">${orders.error}</p>`; return; }
+        el.innerHTML = `
+            <table>
+                <tr><th>№ Заказа</th><th>Дата</th><th>Клиент</th><th>Автомобиль</th><th>Мойщик</th><th>Сумма</th><th>Статус</th><th>Действие</th></tr>
+                ${orders.map(o => `
+                    <tr>
+                        <td><b>#${o.Id_заказа}</b></td>
+                        <td>${o.Дата}</td>
+                        <td>${o.Клиент}</td>
+                        <td>${o.Авто}</td>
+                        <td>${o.Сотрудник}</td>
+                        <td><b>${o.Итоговая_сумма} ₽</b></td>
+                        <td>
+                            <select class="status" onchange="changeStatus(${o.Id_заказа}, this.value)" style="padding: 4px 8px; border-radius: 5px; border: 1px solid #ccc; cursor: pointer;">
+                                <option value="В очереди" ${o.Статус === 'В очереди' ? 'selected' : ''}>В очереди</option>
+                                <option value="В работе" ${o.Статус === 'В работе' ? 'selected' : ''}>В работе</option>
+                                <option value="Выполнено" ${o.Статус === 'Выполнено' ? 'selected' : ''}>Выполнено</option>
+                                <option value="Отменен" ${o.Статус === 'Отменен' ? 'selected' : ''}>Отменен</option>
+                            </select>
+                        </td>
+                        <td><button class="del-btn" onclick="deleteItem('/api/manager/delete_order/${o.Id_заказа}', loadOrders)">🗑 Удалить</button></td>
+                    </tr>
+                `).join('')}
+            </table>
+        `;
+    }
+
+    async function changeStatus(orderId, newStatus) {
+        const res = await fetch(`/api/manager/update_status/${orderId}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: newStatus })
+        });
+        const result = await res.json();
+        if (!result.success) {
+            alert('Ошибка при смене статуса: ' + result.error);
+        }
+    }
+
+
+    async function loadServices() {
+        const res = await fetch('/api/services');
+        const items = await res.json();
+        const el = document.getElementById('services-table');
+        if (items.error) { el.innerHTML = `<p style="color:red">${items.error}</p>`; return; }
+        el.innerHTML = `
+            <table>
+                <tr><th>ID</th><th>Название услуги</th><th>Категория</th><th>Химия</th><th>Длит.</th><th>Цена</th><th>Действие</th></tr>
+                ${items.map(s => `
+                    <tr>
+                        <td>${s.Id_услуги}</td>
+                        <td><b>${s.Название_ус}</b></td>
+                        <td>${s.Категория}</td>
+                        <td>${s.Автохимия}</td>
+                        <td>${s.Длительность} мин</td>
+                        <td><b>${s.Цена} ₽</b></td>
+                        <td><button class="del-btn" onclick="deleteItem('/api/manager/delete_service/${s.Id_услуги}', loadServices)">🗑 Удалить</button></td>
+                    </tr>
+                `).join('')}
+            </table>
+        `;
+    }
+
+        async function loadHimia() {
+        const res = await fetch('/api/manager/himia');
+        const items = await res.json();
+        const el = document.getElementById('himia-table');
+        const selectEl = document.getElementById('s-himia-select');
+
+        if (items.error) { el.innerHTML = `<p style="color:red">${items.error}</p>`; return; }
+
+        el.innerHTML = `
+            <table>
+                <tr><th>ID</th><th>Наименование средства</th><th>Ед. изм.</th><th>Текущий остаток</th><th>Действие</th></tr>
+                ${items.map(h => `
+                    <tr>
+                        <td>${h.id}</td>
+                        <td>${h.name}</td>
+                        <td>${h.unit}</td>
+                        <td>
+                            <input type="number" id="stock-${h.id}" value="${h.stock}" min="0" style="width: 85px; margin: 0; padding: 6px 10px; display: inline-block;">
+                            <button onclick="updateStock(${h.id})" style="padding: 6px 12px; font-size: 12px; margin-left: 6px;">💾</button>
+                        </td>
+                        <td><button class="del-btn" onclick="deleteItem('/api/manager/delete_himia/${h.id}', loadHimia)">🗑 Удалить</button></td>
+                    </tr>
+                `).join('')}
+            </table>
+        `;
+
+        selectEl.innerHTML = items.map(h => `<option value="${h.id}">${h.name} (остаток: ${h.stock} ${h.unit})</option>`).join('');
+    }
+
+    async function updateStock(himiaId) {
+        const newStock = document.getElementById(`stock-${himiaId}`).value;
+        const res = await fetch(`/api/manager/update_himia_stock/${himiaId}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ stock: newStock })
+        });
+        const result = await res.json();
+        if (result.success) {
+            loadHimia(); // Обновляем таблицу и выпадающий список выбора химии для услуг
+        } else {
+            alert('Ошибка при обновлении остатка: ' + result.error);
+        }
+    }
+
+
+    async function deleteItem(url, reloadFn) {
+        if (!confirm('Точно удалить эту запись из базы данных?')) return;
+        const res = await fetch(url, { method: 'DELETE' });
+        const result = await res.json();
+        if (result.success) {
+            reloadFn();
+        } else {
+            alert(result.error);
+        }
+    }
+
+    async function orderSupply() {
+        const payload = {
+            himia_name: document.getElementById('p-himia').value.trim(),
+            supplier: document.getElementById('p-sup').value.trim(),
+            ed_izm: document.getElementById('p-unit').value.trim(),
+            qty: document.getElementById('p-qty').value,
+            buy_price: document.getElementById('p-price').value
+        };
+        if (!payload.himia_name || !payload.supplier) return alert('Укажите название автохимии и поставщика!');
+
+        const res = await fetch('/api/manager/add_supply', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        if (result.success) {
+            alert('Поставка успешно оформлена!');
+            document.getElementById('p-himia').value = '';
+            loadHimia();
+        } else {
+            alert('Ошибка: ' + result.error);
+        }
+    }
+
+    async function createService() {
+        const payload = {
+            service_name: document.getElementById('s-name').value.trim(),
+            category_name: document.getElementById('s-cat').value.trim(),
+            himia_id: document.getElementById('s-himia-select').value,
+            price: document.getElementById('s-price').value,
+            duration: document.getElementById('s-dur').value
+        };
+        if (!payload.service_name || !payload.category_name) return alert('Заполните название услуги и категорию!');
+
+        const res = await fetch('/api/manager/add_only_service', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        if (result.success) {
+            alert('Новая услуга добавлена!');
+            document.getElementById('s-name').value = '';
+            loadServices();
+        } else {
+            alert('Ошибка: ' + result.error);
+        }
+    }
+
+    loadOrders();
+    loadServices();
+    loadHimia();
+</script>
+</body>
+</html>

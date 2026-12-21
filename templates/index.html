@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Автомойка и Детейлинг — Онлайн-запись</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+
+    <style>
+    :root {
+        --bg-asphalt: #08090c;
+        --panel-dark: #11141c;
+        --nitro-cyan: #00f0ff;     /* Баллон закиси азота NOS */
+        --supra-orange: #ff5e00;   /* Оранжевая Toyota Supra */
+        --eclipse-green: #39ff14;  /* Зеленый неон Mitsubishi Eclipse */
+        --danger-red: #ff1e42;
+        --text-light: #f4f6fa;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Chakra Petch', sans-serif;
+        background-color: var(--bg-asphalt);
+        /* Темный асфальт + диагональные гоночные полосы + неоновое свечение */
+        background-image:
+            repeating-linear-gradient(
+                -45deg,
+                rgba(255, 94, 0, 0.04) 0px,
+                rgba(255, 94, 0, 0.04) 15px,
+                transparent 15px,
+                transparent 30px
+            ),
+            radial-gradient(circle at 50% 0%, rgba(0, 240, 255, 0.15), transparent 60%),
+            radial-gradient(circle at 100% 100%, rgba(255, 94, 0, 0.15), transparent 50%);
+        color: var(--text-light);
+        margin: 0;
+        padding: 20px;
+        min-height: 100vh;
+    }
+
+    /* Шапка-баннер в стиле логотипа Fast & Furious */
+    h1 {
+        font-family: 'Russo One', sans-serif;
+        font-style: italic;
+        text-transform: uppercase;
+        font-size: 2.5rem;
+        letter-spacing: 3px;
+        color: #ffffff;
+        background: linear-gradient(90deg, rgba(255, 94, 0, 0.25) 0%, rgba(0, 240, 255, 0.1) 100%);
+        border-left: 8px solid var(--supra-orange);
+        border-right: 4px solid var(--nitro-cyan);
+        padding: 15px 25px;
+        margin-bottom: 10px;
+        text-shadow: 3px 3px 0px var(--supra-orange), -1px -1px 15px var(--nitro-cyan);
+        transform: skewX(-6deg); /* Агрессивный наклон как у гоночного лого */
+    }
+
+    /* Подзаголовки как на приборной панели (Тахометр) */
+    h2, h3 {
+        font-family: 'Russo One', sans-serif;
+        font-style: italic;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: var(--nitro-cyan);
+        display: inline-block;
+        background: #161b26;
+        padding: 8px 20px;
+        border-bottom: 3px solid var(--supra-orange);
+        border-left: 5px solid var(--eclipse-green);
+        transform: skewX(-8deg);
+        margin-top: 25px;
+        box-shadow: 0 4px 15px rgba(0, 240, 255, 0.15);
+    }
+
+    /* Ссылки */
+    a {
+        color: var(--eclipse-green);
+        text-decoration: none;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        padding: 6px 12px;
+        border: 1px solid rgba(57, 255, 20, 0.4);
+        background: rgba(57, 255, 20, 0.08);
+        display: inline-block;
+        transform: skewX(-6deg);
+        transition: 0.2s;
+    }
+
+    a:hover {
+        background: var(--eclipse-green);
+        color: #000;
+        box-shadow: 0 0 15px var(--eclipse-green);
+    }
+
+    /* Карточки услуг и блоки формы со скошенными углами и неоновой обводкой */
+    .card, .service-card, .section, .box, form {
+        background: linear-gradient(145deg, #131722, #0d1017);
+        border: 1px solid rgba(0, 240, 255, 0.3);
+        border-top: 3px solid var(--supra-orange);
+        padding: 20px;
+        margin-bottom: 20px;
+        position: relative;
+        /* Фирменный скошенный угол в стиле автоспорта */
+        clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+        transition: 0.25s;
+    }
+
+    .service-card:hover {
+        border-color: var(--nitro-cyan);
+        background: linear-gradient(145deg, #181f2e, #101520);
+        transform: translateY(-4px);
+    }
+
+    /* Поля ввода в стиле бортового компьютера */
+    input, select, textarea {
+        width: 100%;
+        padding: 12px 15px;
+        margin: 6px 0 15px 0;
+        background: #0a0d14;
+        border: 1px solid #2b354a;
+        border-left: 4px solid var(--nitro-cyan);
+        color: #ffffff;
+        font-family: 'Chakra Petch', sans-serif;
+        font-size: 15px;
+        font-weight: 600;
+        outline: none;
+        transition: 0.2s;
+    }
+
+    input:focus, select:focus {
+        border-color: var(--supra-orange);
+        border-left-color: var(--eclipse-green);
+        box-shadow: 0 0 15px rgba(57, 255, 20, 0.25);
+    }
+
+    /* Кнопки запуска закиси азота (NOS) */
+    button {
+        font-family: 'Russo One', sans-serif;
+        font-style: italic;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        background: linear-gradient(90deg, var(--supra-orange) 0%, #ff2a00 100%);
+        color: #ffffff;
+        border: none;
+        padding: 13px 26px;
+        cursor: pointer;
+        font-size: 14px;
+        transform: skewX(-10deg);
+        box-shadow: 0 0 18px rgba(255, 94, 0, 0.5);
+        transition: 0.2s;
+    }
+
+    button:hover {
+        background: linear-gradient(90deg, var(--nitro-cyan) 0%, #0077ff 100%);
+        color: #000000;
+        box-shadow: 0 0 25px var(--nitro-cyan);
+        transform: skewX(-10deg) scale(1.04);
+    }
+
+    /* Кнопка удаления */
+    button.del-btn {
+        background: rgba(255, 30, 66, 0.15);
+        border: 1px solid var(--danger-red);
+        color: var(--danger-red);
+        padding: 6px 14px;
+        font-size: 12px;
+        box-shadow: none;
+    }
+
+    button.del-btn:hover {
+        background: var(--danger-red);
+        color: #fff;
+        box-shadow: 0 0 15px var(--danger-red);
+    }
+
+    /* Таблицы (рейтинг гонщиков / заказы) */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--panel-dark);
+        border: 1px solid rgba(0, 240, 255, 0.3);
+        margin-top: 15px;
+    }
+
+    th {
+        background: linear-gradient(90deg, #1b2234, #121724);
+        color: var(--supra-orange);
+        font-family: 'Russo One', sans-serif;
+        font-style: italic;
+        text-transform: uppercase;
+        font-size: 13px;
+        letter-spacing: 1px;
+        padding: 14px 12px;
+        text-align: left;
+        border-bottom: 2px solid var(--nitro-cyan);
+    }
+
+    td {
+        padding: 12px;
+        border-bottom: 1px solid #1e2638;
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    tr:hover td {
+        background: rgba(0, 240, 255, 0.06);
+    }
+
+    /* Выпадающий список статуса */
+    select.status {
+        width: auto;
+        margin: 0;
+        padding: 6px 10px;
+        background: #080a0f;
+        color: var(--eclipse-green);
+        border: 1px solid var(--eclipse-green);
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+/* 1. Сетка — выстраивает колеса ПО РЯДАМ (по 3 в ряд) */
+#services-list, .grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 30px;
+    justify-items: center;
+    padding: 20px 0;
+}
+
+/* 2. Колесо увеличенного размера (360px), чтобы весь текст влезал с запасом */
+.service-card, .card {
+    width: 360px;
+    height: 360px;
+    border-radius: 50%;
+    clip-path: none;
+    margin: 0;
+    padding: 45px 42px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+
+    /* Спицы литого диска + плотное темное стекло по центру для четкой читаемости текста */
+    background:
+        radial-gradient(circle at center, rgba(9, 12, 18, 0.94) 0%, rgba(12, 16, 24, 0.88) 58%, rgba(20, 26, 38, 0.65) 78%, transparent 100%),
+        repeating-conic-gradient(
+            from 15deg,
+            #64748b 0deg 6deg,
+            #090c12 6deg 14deg,
+            #94a3b8 14deg 20deg,
+            #07090e 20deg 60deg
+        );
+
+    /* Резина с протектором */
+    border: 22px dashed #141821;
+    /* Хромированный обод + голубой неон */
+    box-shadow:
+        0 0 0 6px #07090d,
+        0 0 0 8px #334155,
+        inset 0 0 0 4px #cbd5e1,
+        inset 0 0 0 8px var(--nitro-cyan),
+        inset 0 0 28px rgba(0, 240, 255, 0.45),
+        0 14px 30px rgba(0, 0, 0, 0.9);
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+/* Оранжевый суппорт BREMBO */
+.service-card::before, .card::before {
+    content: "BREMBO";
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: linear-gradient(180deg, #ff6a00, #cc2200);
+    color: #fff;
+    font-family: 'Russo One', sans-serif;
+    font-size: 8px;
+    letter-spacing: 0.5px;
+    padding: 15px 3px;
+    border-radius: 8px 2px 2px 8px;
+    border: 1px solid #ffb380;
+    box-shadow: 0 0 12px rgba(255, 94, 0, 0.85);
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    z-index: 2;
+}
+
+.service-card:hover, .card:hover {
+    transform: scale(1.04);
+    box-shadow:
+        0 0 0 6px #07090d,
+        0 0 0 8px var(--eclipse-green),
+        inset 0 0 0 4px #ffffff,
+        inset 0 0 0 8px var(--eclipse-green),
+        inset 0 0 32px rgba(57, 255, 20, 0.55),
+        0 0 30px rgba(57, 255, 20, 0.45);
+}
+
+/* 3. Компактные отступы и шрифты внутри колеса, чтобы ничего не обрезалось */
+.service-card h3, .card h3 {
+    font-size: 13.5px;
+    margin: 4px 0;
+    padding: 4px 10px;
+    line-height: 1.2;
+    max-width: 225px;
+}
+
+.service-card p, .service-card small, .service-card div {
+    font-size: 11px;
+    line-height: 1.25;
+    max-width: 220px;
+    margin: 2px 0;
+}
+
+.service-card button, .card button {
+    padding: 6px 14px;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+
+</style>
+
+
+</head>
+<body>
+<div class="container">
+    <header>
+        <div>
+            <h1 style="display: flex; align-items: center; gap: 16px;">
+    <!-- Силуэт Nissan Skyline GT-R R34 (Форсаж) -->
+    <svg width="88" height="36" viewBox="0 0 180 65" fill="none" xmlns="http://w3.org" style="filter: drop-shadow(0 0 8px #00f0ff); flex-shrink: 0;">
+        <!-- Спойлер GT-R -->
+        <path d="M12 24 L24 24 L27 32 L16 32 Z" fill="#00f0ff"/>
+        <rect x="8" y="21" width="20" height="4" rx="1" fill="#e2e8f0"/>
+        <!-- Серебристый кузов Skyline R34 -->
+        <path d="M18 32 L45 30 L68 16 L118 16 L142 30 L170 34 C174 35 175 40 174 46 L154 46 C154 37 136 37 136 46 L56 46 C56 37 38 37 38 46 L16 46 C14 42 15 35 18 32 Z" fill="#cbd5e1" stroke="#00f0ff" stroke-width="1.5"/>
+        <!-- Синие гоночные полосы Брайана -->
+        <path d="M55 41 L140 41 L144 37 L52 37 Z" fill="#0088ff"/>
+        <path d="M72 37 L84 18 L92 18 L80 37 Z" fill="#00f0ff"/>
+        <path d="M92 37 L104 18 L110 18 L98 37 Z" fill="#0088ff"/>
+        <!-- Стекла -->
+        <path d="M71 19 L115 19 L134 30 L52 30 Z" fill="#0f172a"/>
+        <!-- Неоновая подсветка днища -->
+        <line x1="25" y1="52" x2="162" y2="52" stroke="#00f0ff" stroke-width="3" stroke-linecap="round"/>
+        <!-- Фара -->
+        <path d="M164 34 L173 36 L171 40 L162 38 Z" fill="#00f0ff"/>
+        <!-- Колеса -->
+        <circle cx="47" cy="46" r="10" fill="#090d16" stroke="#94a3b8" stroke-width="2.5"/>
+        <circle cx="47" cy="46" r="4" fill="#00f0ff"/>
+        <circle cx="145" cy="46" r="10" fill="#090d16" stroke="#94a3b8" stroke-width="2.5"/>
+        <circle cx="145" cy="46" r="4" fill="#00f0ff"/>
+    </svg>
+    <span>Автомойка «Форсаж»</span>
+</h1>
+
+            <small>Профессиональный уход и детейлинг вашего автомобиля</small>
+        </div>
+        <div>
+            <span class="badge">Услуг выбрано: <span id="cart-count">0</span></span>
+            &nbsp;&nbsp;
+            <a href="/manager" class="nav-link">⚙ Панель менеджера →</a>
+        </div>
+    </header>
+
+    <h2>📋 Прайс-лист услуг</h2>
+    <div style="margin-bottom: 18px; max-width: 320px;">
+    <select id="category-filter" onchange="filterByCategory(this.value)">
+        <option value="Все">Все категории услуг</option>
+        <option value="Мойка кузова">Мойка кузова</option>
+        <option value="Уборка салона">Уборка салона</option>
+        <option value="Химчистка">Химчистка</option>
+        <option value="Полировка и защита">Полировка и защита</option>
+        <option value="Комплексная мойка">Комплексная мойка</option>
+        <option value="Уход за кожей">Уход за кожей</option>
+        <option value="Чистка">Чистка</option>
+    </select>
+</div>
+
+    <div id="services-list" class="grid">Загрузка прайс-листа из базы данных...</div>
+
+    <div class="order-box">
+        <h2>🧾 Ваш заказ-наряд</h2>
+        <div id="cart-items">Выберите услуги из прайс-листа выше.</div>
+        <h3>Итого к оплате: <span id="total-price">0</span> ₽ (≈ <span id="total-time">0</span> мин.)</h3>
+
+        <h3>🚗 Данные клиента и автомобиля</h3>
+        <div class="form-grid">
+            <input type="text" id="client-name" placeholder="Ваше ФИО (например, Иванов Иван)" required>
+            <input type="text" id="client-phone" placeholder="Телефон (+7 999 000-00-00)" required>
+            <input type="email" id="client-email" placeholder="Email (необязательно)">
+            <input type="text" id="car-marka" placeholder="Марка и модель (например, Kia Rio)" required>
+            <input type="text" id="car-number" placeholder="Гос. номер (например, А 123 БВ 18)" required>
+        </div>
+        <button onclick="submitOrder()">✅ Оформить запись на мойку</button>
+        <button class="danger" onclick="clearCart()">🗑 Очистить</button>
+    </div>
+</div>
+
+<script>
+    let allServices = [];
+    let cart = [];
+
+    async function loadServices(category = 'Все') {
+        const listEl = document.getElementById('services-list');
+        try {
+            const url = category && category !== 'Все'
+                ? `/api/services?category=${encodeURIComponent(category)}`
+                : '/api/services';
+
+            const res = await fetch(url);
+            const data = await res.json();
+
+            if (data.error) {
+                listEl.innerHTML = `<p style="color:red">${data.error}</p>`;
+                return;
+            }
+
+            if (category === 'Все') {
+                allServices = data;
+            }
+
+            if (data.length === 0) {
+                listEl.innerHTML = `<p>В этой категории пока нет услуг.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = data.map(s => `
+                <div class="service-card">
+                    <small style="color: #8b9bb4;">${s.Категория}</small>
+                    <h3>${s.Название_ус}</h3>
+                    <div>⏱ Время: <b>${s.Длительность} мин.</b></div>
+                    <div>🧪 Химия: ${s.Автохимия}</div>
+                    <div style="margin-top: 6px;">
+                        <b style="font-size: 14px; margin-right: 6px;">${s.Цена} ₽</b>
+                        <button onclick="addToCart(${s.Id_услуги}, '${String(s.Название_ус).replace(/'/g, "\\'")}', ${s.Цена}, ${s.Длительность})">+ Добавить</button>
+                    </div>
+                </div>
+            `).join('');
+        } catch (err) {
+            listEl.innerHTML = `<p style="color:red">Ошибка загрузки: ${err}</p>`;
+        }
+    }
+
+    function filterByCategory(category) {
+        loadServices(category);
+    }
+
+    function addToCart(id, name, price, duration) {
+        const existing = cart.find(item => item.id === id);
+        if (existing) {
+            existing.qty += 1;
+        } else {
+            cart.push({ id, name, price, duration, qty: 1 });
+        }
+        renderCart();
+    }
+
+    function removeFromCart(id) {
+        cart = cart.filter(item => item.id !== id);
+        renderCart();
+    }
+
+    function clearCart() {
+        cart = [];
+        renderCart();
+    }
+
+    function renderCart() {
+        const cartEl = document.getElementById('cart-items');
+        const totalEl = document.getElementById('total-price');
+        const timeEl = document.getElementById('total-time');
+        const countEl = document.getElementById('cart-count');
+
+        if (cart.length === 0) {
+            cartEl.innerHTML = 'Выберите услуги из прайс-листа выше.';
+            if (totalEl) totalEl.textContent = '0';
+            if (timeEl) timeEl.textContent = '0';
+            if (countEl) countEl.textContent = '0';
+            return;
+        }
+
+        let totalPrice = 0;
+        let totalTime = 0;
+        let totalQty = 0;
+
+        cartEl.innerHTML = cart.map(item => {
+            totalPrice += item.price * item.qty;
+            totalTime += item.duration * item.qty;
+            totalQty += item.qty;
+            return `
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #222a3a;">
+                    <span><b>${item.name}</b> × ${item.qty} шт. (${item.duration * item.qty} мин.)</span>
+                    <div>
+                        <b style="margin-right:12px;">${item.price * item.qty} ₽</b>
+                        <button class="del-btn" onclick="removeFromCart(${item.id})">✕</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        if (totalEl) totalEl.textContent = totalPrice;
+        if (timeEl) timeEl.textContent = totalTime;
+        if (countEl) countEl.textContent = totalQty;
+    }
+
+    async function submitOrder() {
+        if (cart.length === 0) return alert('Сначала выберите хотя бы одну услугу!');
+
+        const payload = {
+            client_name: document.getElementById('client-name').value.trim(),
+            client_phone: document.getElementById('client-phone').value.trim(),
+            client_email: document.getElementById('client-email').value.trim(),
+            gos_nomer: document.getElementById('gos-nomer').value.trim(),
+            marka: document.getElementById('marka').value.trim(),
+            items: cart,
+            total_price: cart.reduce((sum, item) => sum + item.price * item.qty, 0)
+        };
+
+        if (!payload.client_name || !payload.client_phone || !payload.gos_nomer) {
+            return alert('Заполните ФИО, телефон и госномер автомобиля!');
+        }
+
+        const res = await fetch('/api/orders/create', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+
+        if (result.success) {
+            alert(`Заказ №${result.zakaz_id} успешно оформлен! Статус: В очереди.`);
+            clearCart();
+        } else {
+            alert('Ошибка при оформлении: ' + result.error);
+        }
+    }
+
+    loadServices('Все');
+</script>
+
+</body>
+</html>
